@@ -1,0 +1,279 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,"Anthropic Sans",sans-serif);background:transparent;color:var(--color-text-primary,#222);padding:12px}
+.top-bar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.lang-btn{padding:5px 16px;border-radius:20px;border:1.5px solid var(--color-border-primary,#aaa);background:transparent;cursor:pointer;font-size:13px;color:var(--color-text-secondary,#555);transition:.15s}
+.lang-btn.active{background:var(--color-text-primary,#222);color:var(--color-background-primary,#fff);border-color:var(--color-text-primary,#222)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.litem{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary,#666)}
+.ldot{width:10px;height:10px;border-radius:50%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.section{border-radius:10px;border:1px solid var(--color-border-tertiary,rgba(0,0,0,.12));overflow:hidden}
+.sec-header{padding:7px 12px;font-size:12px;font-weight:500;letter-spacing:.02em;color:#fff}
+.sec-body{display:flex;flex-direction:column;gap:0}
+.card{display:flex;flex-direction:column;padding:8px 12px;border-bottom:1px solid var(--color-border-tertiary,rgba(0,0,0,.08));cursor:pointer;transition:background .12s;position:relative}
+.card:last-child{border-bottom:none}
+.card:hover{background:var(--color-background-secondary,rgba(0,0,0,.04))}
+.card-top{display:flex;align-items:baseline;gap:6px}
+.card-name{font-size:13px;font-weight:500}
+.card-title{font-size:11px;color:var(--color-text-secondary,#666)}
+.card-rel{font-size:11px;color:var(--color-text-tertiary,#999);margin-top:2px}
+.card-trait{font-size:10px;color:var(--color-text-tertiary,#999);margin-top:1px;font-style:italic}
+.center-node{grid-column:1/-1;display:flex;justify-content:center;margin-bottom:4px}
+.protagonist{border-radius:14px;padding:14px 32px;text-align:center;background:linear-gradient(135deg,#3d2c8c,#6b4fd4);color:#fff;box-shadow:0 4px 18px rgba(80,60,160,.25)}
+.prot-name{font-size:20px;font-weight:500;letter-spacing:.03em}
+.prot-sub{font-size:12px;opacity:.8;margin-top:4px}
+.prot-tags{display:flex;gap:6px;margin-top:8px;justify-content:center;flex-wrap:wrap}
+.ptag{background:rgba(255,255,255,.18);border-radius:10px;padding:2px 9px;font-size:10px}
+.tooltip{position:fixed;z-index:999;background:var(--color-background-primary,#fff);border:1px solid var(--color-border-secondary,rgba(0,0,0,.18));border-radius:10px;padding:10px 14px;font-size:12px;max-width:240px;box-shadow:0 6px 24px rgba(0,0,0,.13);pointer-events:none;opacity:0;transition:opacity .15s}
+.tt-name{font-size:14px;font-weight:500;margin-bottom:4px}
+.tt-row{margin-top:3px;color:var(--color-text-secondary,#555)}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+
+<div class="top-bar">
+  <button class="lang-btn active" onclick="setLang('zh')">中文</button>
+  <button class="lang-btn" onclick="setLang('en')">English</button>
+  <div class="legend">
+    <div class="litem"><div class="ldot" style="background:#6b4fd4"></div><span id="leg0">平妻</span></div>
+    <div class="litem"><div class="ldot" style="background:#1a7a5e"></div><span id="leg1">子女/义子女</span></div>
+    <div class="litem"><div class="ldot" style="background:#b05d14"></div><span id="leg2">武将</span></div>
+    <div class="litem"><div class="ldot" style="background:#185fa5"></div><span id="leg3">谋臣</span></div>
+    <div class="litem"><div class="ldot" style="background:#8b1a1a"></div><span id="leg4">儒道/学术</span></div>
+    <div class="litem"><div class="ldot" style="background:#555"></div><span id="leg5">尚未相遇</span></div>
+  </div>
+</div>
+
+<div class="center-node">
+  <div class="protagonist">
+    <div class="prot-name" id="pn">吕布 · 吕小布</div>
+    <div class="prot-sub" id="ps">温侯 · 儒道教宗 · 穿越者 (163年生)</div>
+    <div class="prot-tags">
+      <span class="ptag" id="pt1">以法为骨</span>
+      <span class="ptag" id="pt2">以器为用</span>
+      <span class="ptag" id="pt3">以教为绳</span>
+    </div>
+  </div>
+</div>
+
+<div class="grid" id="grid"></div>
+<div class="tooltip" id="tip"></div>
+
+<script>
+const L = {
+zh:{
+  name:"吕布 · 吕小布", sub:"温侯 · 儒道教宗 · 穿越者 (163年生)",
+  tags:["以法为骨","以器为用","以教为绳"],
+  legs:["平妻","子女/义子女","武将","谋臣","儒道/学术","尚未相遇"],
+  sections:[
+    {label:"平妻群像", color:"#6b4fd4", col:0,
+     chars:[
+      {name:"严平",title:"严夫人",rel:"正妻（首位）",trait:"温婉持家·隐忍克制",detail:"166年生。子吕并、女吕雍玲绮之母。护卫庞舒。表弟魏续。"},
+      {name:"任红（貂蝉）",title:"貂蝉夫人",rel:"平妻",trait:"大局感·柔美沉静",detail:"172年生。照影使，监管察幽台。女吕司之母。护卫陈卫。"},
+      {name:"甄姜",title:"甄姜夫人",rel:"平妻",trait:"温柔贤淑·仪式感",detail:"170年生。子吕冀之母。护卫李黑。兄甄俨，妹甄脱等。"},
+      {name:"甄伏",title:"甄伏夫人",rel:"订婚（未婚）",trait:"聪明傲娇·口硬心软",detail:"180年生。甄姜小妹。与步练师、黄月英亲近。"},
+      {name:"步丹（步练师）",title:"步夫人",rel:"平妻（徐州）",trait:"高情商·端庄从容",detail:"178年生。女吕徐之母。护卫魏续。步骘之姐。"},
+      {name:"甘梅",title:"甘夫人",rel:"平妻（小沛）",trait:"直率倔强·护己人凶",detail:"179年生。子吕豫之母。堂妹甘香（魏续妻）。"},
+      {name:"黄琬（黄月英）",title:"黄夫人",rel:"平妻（荆州）",trait:"天才发明家·逻辑理性",detail:"178年生。子吕荆之母。父黄承彦。浅黄发丝，栗色皮肤。"},
+      {name:"刘华（万年公主）",title:"万年公主",rel:"平妻（尚未相遇）",trait:"皇族气度·骄气与柔情",detail:"174年生。汉室公主，与貂蝉潜在联盟。护持者毕岚、栗嵩等。",future:true},
+      {name:"邹玉",title:"邹夫人",rel:"平妻（尚未相遇）",trait:"外柔内刚·边塞豪气",detail:"176年生。张济遗孀，张修婶婶。凉州边塞气质。",future:true},
+    ]},
+    {label:"子女与义子女", color:"#1a7a5e", col:1,
+     chars:[
+      {name:"吕雍·玲绮",title:"长女",rel:"严平所出",trait:"刚烈果敢·感情迟钝",detail:"182年生。【待】婚配诸葛亮。"},
+      {name:"董白·小白",title:"义女",rel:"董卓孙女",trait:"外柔内硬·深藏记仇",detail:"182年生。【待】婚配太史慈。对吕小布有芥蒂，也有信任。"},
+      {name:"郭明·女王",title:"义女",rel:"郭永之女",trait:"早熟冷静·处事有主见",detail:"181年生。【待】婚配曹丕。"},
+      {name:"泛青",title:"义女",rel:"泛嶷之女",trait:"细腻懂事·把感受藏深",detail:"180年生。【待】诸葛瑾对其有好感。"},
+      {name:"泛仇",title:"义子",rel:"泛嶷之子",trait:"早熟倔强·护短记仇",detail:"182年生。护姐极忠。"},
+    ]},
+    {label:"军事核心·八健将与将领", color:"#b05d14", col:0,
+     chars:[
+      {name:"高顺",title:"陷阵营主将·东郡太守",rel:"帝国之盾",trait:"忠直刚正·军纪严苛",detail:"夫人王邑。陷阵营。"},
+      {name:"张辽",title:"侦察营主将",rel:"帝国之枪",trait:"冷静善断·锋芒藏稳",detail:"妻蔡文姬（蔡昭姬）。善机动决战。"},
+      {name:"麴义",title:"先登营主将",rel:"猛将",trait:"忠勇强悍·带兵如带刀",detail:"妻甄脱。手下张南、张顗等。"},
+      {name:"太史慈",title:"长安元仕团长",rel:"义气将领",trait:"豪烈义气·行动派",detail:"手下管亥。【待】与义女董白互有好感。"},
+      {name:"赵云",title:"雒阳元仕团长",rel:"忠诚将领",trait:"忠诚沉静·极少情绪外露",detail:"妻甄荣。手下郝昭、陈到。"},
+      {name:"魏延",title:"汉中元仕团长",rel:"桀骜强将",trait:"桀骜·野心强·功劳要摆明面",detail:"手下寇辅。【待】与张青儿互有好感。"},
+      {name:"许褚",title:"近卫都尉",rel:"贴身护卫",trait:"忠诚可靠·执行果断",detail:"妻诸葛兰。"},
+      {name:"甘宁",title:"幕府都尉",rel:"水战主将",trait:"豪纵尚义好战",detail:"善水战与突袭。手下沈弥、娄发。"},
+      {name:"郝萌",title:"工弩兵都尉·八健将",rel:"并州旧将",trait:"沉稳精准·技术信仰",detail:"八健将之一。偏好军器技术研发。"},
+      {name:"曹性",title:"獒骑兵都尉·八健将",rel:"并州旧将",trait:"勇猛忠诚如獒犬",detail:"八健将之一。射伤夏侯惇眼睛。"},
+    ]},
+    {label:"文臣谋士", color:"#185fa5", col:1,
+     chars:[
+      {name:"陈宫",title:"军师祭酒·司州别驾",rel:"首席谋臣",trait:"智谋卓绝·刚直烈壮",detail:"幕府最锋利谋臣。"},
+      {name:"荀攸",title:"军师祭酒·司州长史",rel:"深谋谋臣",trait:"沉静内敛·外愚内智",detail:"妻诸葛竹。擅残局收束。"},
+      {name:"郭嘉",title:"军师",rel:"洞察谋臣",trait:"天才·洞察人性·放达",detail:"善看穿人性底牌。"},
+      {name:"贾诩",title:"察幽台令",rel:"情报之主",trait:"谨慎深沉·低调自保",detail:"把最重要的话说得最轻。"},
+      {name:"陈群",title:"幕府制度核心",rel:"制度谋臣",trait:"治理稳健·务实条理",detail:"主管吏治、法制与组织规范。父陈纪。"},
+      {name:"张邈",title:"河南太守",rel:"后勤主持",trait:"侠义遗风·善协调",detail:"主持军屯，负责后勤与中枢协调。"},
+    ]},
+    {label:"儒道教·学术·医疗体系", color:"#8b1a1a", col:0,
+     chars:[
+      {name:"费长房",title:"雍州枢机祭酒",rel:"教务主持",trait:"朴实沉稳·擅心理疏导",detail:"弟子恒景。察幽台接引使。"},
+      {name:"马钧",title:"天工坊祭酒",rel:"器械总管",trait:"痴迷技术·把不可能变可能",detail:"口吃但动手极快。技术总负责。"},
+      {name:"刘洪",title:"永初学宫祭酒",rel:"历算之师",trait:"醉心历算·与严平亲近",detail:"与权术保持距离。"},
+      {name:"华佗",title:"西苑祭酒",rel:"西医宗师",trait:"谨慎内敛·行事稳重",detail:"妻阿尼亚（贵霜公主）。弟子吴普等。"},
+      {name:"张机（张仲景）",title:"东苑祭酒·儒道教道师",rel:"中医宗师",trait:"沉稳务实·医理兼修",detail:"张鲁叔叔。兼太医院。"},
+      {name:"钟繇",title:"太学祭酒",rel:"文字推广",trait:"书法信仰·推行文字标准化",detail:"主导拼音·简体字·新词推广。"},
+      {name:"臧霸",title:"琅琊太守·儒道教祭酒",rel:"军教双轨",trait:"坚毅统筹·军教并行",detail:"麾下孙观、吴敦等。妻徐氏。"},
+    ]},
+    {label:"成长中的储备人才", color:"#555", col:1,
+     chars:[
+      {name:"诸葛亮",title:"约14岁",rel:"幕府圈后辈",trait:"早慧自持·判断超前年龄",detail:"181年生。诸葛兰、诸葛竹之弟。随姐入幕府圈。"},
+      {name:"郭淮",title:"约15岁",rel:"幕府圈后辈",trait:"稳重审时·表态则不动摇",detail:"180年生。与貂蝉亲近。"},
+      {name:"贾逵",title:"约16岁",rel:"幕府圈后辈",trait:"务实胆气·说清楚再行动",detail:"179年生。与貂蝉亲近。"},
+      {name:"司马懿",title:"约9岁（尚未入场）",rel:"远期储备",trait:"极度自控·深藏不露",detail:"187年生。司马朗之弟。极长线处理。"},
+    ]},
+  ]
+},
+en:{
+  name:"Lü Bu (Lü Xiaobu)", sub:"Marquis Wen · Confucian-Taoist Patriarch · Transmigrator (b. 163 CE)",
+  tags:["Law as backbone","Technology as tool","Religion as leash"],
+  legs:["Consorts","Children & adopted","Military commanders","Advisors","Religion & scholarship","Yet to meet"],
+  sections:[
+    {label:"Equal-rank consorts", color:"#6b4fd4", col:0,
+     chars:[
+      {name:"Yan Ping",title:"Lady Yan (senior)",rel:"First & senior consort",trait:"Gentle homekeeper · restrained sensitivity",detail:"b. 166. Mother of Lü Bing & daughter Lü Yong Lingqi. Guard: Pang Shu. Cousin: Wei Xu."},
+      {name:"Ren Hong (Diaochan)",title:"Lady Diaochan",rel:"Equal consort",trait:"Big-picture thinker · sharp gaze",detail:"b. 172. Shadow-mirror agent, oversees the察幽台. Mother of Lü Si. Guard: Chen Wei."},
+      {name:"Zhen Jiang",title:"Lady Zhen Jiang",rel:"Equal consort",trait:"Gentle · ritual-minded warmth",detail:"b. 170. Mother of Lü Ji. Guard: Li Hei. Siblings: Zhen Yan, Zhen Tuo, Zhen Dao, Zhen Rong, Zhen Fu."},
+      {name:"Zhen Fu",title:"Lady Zhen Fu",rel:"Betrothed (not yet wed)",trait:"Clever & proud · tough shell, soft heart",detail:"b. 180. Zhen Jiang's younger sister. Close to Bu Lianshi, Huang Yueying."},
+      {name:"Bu Dan (Bu Lianshi)",title:"Lady Bu",rel:"Equal consort (Xuzhou)",trait:"High emotional intelligence · composed grace",detail:"b. 178. Mother of Lü Xu. Guard: Wei Xu. Brother: Bu Zhi."},
+      {name:"Gan Mei",title:"Lady Gan",rel:"Equal consort (Xiaopei)",trait:"Blunt & fierce · fiercely protective",detail:"b. 179. Mother of Lü Yu. Cousin: Gan Xiang (Wei Xu's wife)."},
+      {name:"Huang Wan (Huang Yueying)",title:"Lady Huang",rel:"Equal consort (Jing)",trait:"Genius inventor · cool logic",detail:"b. 178. Mother of Lü Jing. Father: Huang Chenyan. Fair-haired, brown-skinned."},
+      {name:"Liu Hua (Princess Wannian)",title:"Princess Wannian",rel:"Future consort (yet to meet)",trait:"Imperial bearing · pride & hidden tenderness",detail:"b. 174. Han imperial princess. Potential alliance with Diaochan.",future:true},
+      {name:"Zou Yu",title:"Lady Zou",rel:"Future consort (yet to meet)",trait:"Gentle exterior · frontier steel within",detail:"b. 176. Widow of Zhang Ji; aunt of Zhang Xiu. Northwestern border spirit.",future:true},
+    ]},
+    {label:"Children & adopted children", color:"#1a7a5e", col:1,
+     chars:[
+      {name:"Lü Yong · Lingqi",title:"Eldest daughter",rel:"Born to Lady Yan",trait:"Bold & fearless · romantically oblivious",detail:"b. 182. Future match: Zhuge Liang."},
+      {name:"Dong Bai · Xiaobai",title:"Adopted daughter",rel:"Dong Zhuo's granddaughter",trait:"Soft outside · iron within · long memory",detail:"b. 182. Future match: Taishi Ci. Wary of Lü Bu but also trusts him."},
+      {name:"Guo Ming · Lady King",title:"Adopted daughter",rel:"Daughter of Guo Yong",trait:"Precocious · calm · self-directed",detail:"b. 181. Future match: Cao Pi."},
+      {name:"Fan Qing",title:"Adopted daughter",rel:"Daughter of Fan Yi",trait:"Perceptive · quietly sensitive",detail:"b. 180. Zhuge Jin has feelings for her."},
+      {name:"Fan Chou",title:"Adopted son",rel:"Son of Fan Yi",trait:"Stubborn & early-mature · fiercely loyal to sister",detail:"b. 182."},
+    ]},
+    {label:"Military core — Eight Generals & commanders", color:"#b05d14", col:0,
+     chars:[
+      {name:"Gao Shun",title:"Xianzheng commander · Dongjun governor",rel:"Shield of the Empire",trait:"Upright · near-ruthless in discipline",detail:"Wife: Wang Yi. Commands the Xianzheng assault battalion."},
+      {name:"Zhang Liao",title:"Recon commander",rel:"Spear of the Empire",trait:"Calm judgment · controlled brilliance",detail:"Wife: Cai Wenji. Excels at mobile decisive battle."},
+      {name:"Qu Yi",title:"Vanguard commander",rel:"Fierce general",trait:"Brave & fierce · commands troops like wielding a blade",detail:"Wife: Zhen Tuo. Deputies: Zhang Nan, Zhang Yi, etc."},
+      {name:"Taishi Ci",title:"Chang'an Yuanshi commander",rel:"Righteous general",trait:"Bold & honour-bound · action first",detail:"Deputy: Guan Hai. Future: mutual feelings with Dong Bai."},
+      {name:"Zhao Yun",title:"Luoyang Yuanshi commander",rel:"Loyal general",trait:"Steady · rarely shows emotion",detail:"Wife: Zhen Rong. Deputies: Hao Zhao, Chen Dao."},
+      {name:"Wei Yan",title:"Hanzhong Yuanshi commander",rel:"Ambitious general",trait:"Arrogant · strong ambition · sharp edge",detail:"Deputy: Kou Fu. Future: mutual feelings with Zhang Qing'er."},
+      {name:"Xu Zhu",title:"Personal guard commander",rel:"Bodyguard chief",trait:"Loyal · decisive execution",detail:"Wife: Zhuge Lan."},
+      {name:"Gan Ning",title:"Headquarters commander",rel:"Naval warfare chief",trait:"Bold · loves battle as joy not duty",detail:"Excels at water battles and lightning raids."},
+      {name:"Hao Meng",title:"Crossbow commander · one of Eight Generals",rel:"Parallel stalwart",trait:"Calm precision · worships technology",detail:"One of Eight Generals. Favors weapons R&D."},
+      {name:"Cao Xing",title:"Mastiff cavalry · one of Eight Generals",rel:"Parallel stalwart",trait:"Fierce & loyal as a war hound",detail:"One of Eight Generals. Shot out Xiahou Dun's eye."},
+    ]},
+    {label:"Advisors & strategists", color:"#185fa5", col:1,
+     chars:[
+      {name:"Chen Gong",title:"Chief strategist · Sizhou deputy",rel:"Sharpest advisor",trait:"Brilliant · rigid · leaves no room for retreat",detail:"The most cutting voice in the headquarters."},
+      {name:"Xun You",title:"Military advisor · Sizhou chief of staff",rel:"Deep schemer",trait:"Quietly wise · appears foolish, thinks sharply",detail:"Wife: Zhuge Zhu. Excels at salvaging endgames."},
+      {name:"Guo Jia",title:"Military advisor",rel:"Intuitive genius",trait:"Genius · reads human nature · carefree style",detail:"Sees through people's hidden cards."},
+      {name:"Jia Xu",title:"Chayoutai Director",rel:"Intelligence chief",trait:"Cautious · self-preserving · says most with least",detail:"Speaks the heaviest words the softest."},
+      {name:"Chen Qun",title:"Institutional core",rel:"System advisor",trait:"Stable governance · order as security",detail:"Manages personnel, law, and organizational norms. Father: Chen Ji."},
+      {name:"Zhang Miao",title:"Governor of Henan",rel:"Logistics coordinator",trait:"Chivalrous remnant · skilled mediator",detail:"Oversees military farming and central logistics."},
+    ]},
+    {label:"Confucian-Taoist faith · Academia · Medicine", color:"#8b1a1a", col:0,
+     chars:[
+      {name:"Fei Changfang",title:"Yongzhou church director",rel:"Regional pastor",trait:"Down-to-earth · skilled counsellor",detail:"Disciple: Heng Jing. Chayoutai liaison."},
+      {name:"Ma Jun",title:"Tiangong Workshop director",rel:"Chief engineer",trait:"Obsessed with making the impossible possible",detail:"Stutters but moves faster than anyone. Technical head."},
+      {name:"Liu Hong",title:"Yongchu Academy director",rel:"Astronomy & maths master",trait:"Devoted to calendrical mathematics",detail:"Close to Lady Yan. Keeps distance from politics."},
+      {name:"Hua Tuo",title:"West Medical Hall director",rel:"Western medicine patriarch",trait:"Careful · steady · precise",detail:"Wife: Aniya (Kushan princess). Disciples: Wu Pu etc."},
+      {name:"Zhang Ji (Zhang Zhongjing)",title:"East Medical Hall · Taoist teacher",rel:"Traditional medicine patriarch",trait:"Steady · medicine as philosophy",detail:"Zhang Lu's uncle. Runs East Medical Hall."},
+      {name:"Zhong You",title:"Imperial Academy director",rel:"Script standardizer",trait:"Calligraphy as faith · written standard as mission",detail:"Leads phonetic script, simplified characters, new vocabulary."},
+      {name:"Zang Ba",title:"Langye governor · church priest",rel:"Military-faith dual pillar",trait:"Resolute · runs both army and church",detail:"Deputies: Sun Guan, Wu Dun, etc. Wife: Lady Xu."},
+    ]},
+    {label:"Rising talents (younger generation)", color:"#555", col:1,
+     chars:[
+      {name:"Zhuge Liang",title:"~14 years old",rel:"Junior in headquarters circle",trait:"Precocious · hides depth · reads beyond his age",detail:"b. 181. Younger brother of Zhuge Lan and Zhuge Zhu."},
+      {name:"Guo Huai",title:"~15 years old",rel:"Junior in headquarters circle",trait:"Steady · slow to commit but unmovable once decided",detail:"b. 180. Close to Diaochan."},
+      {name:"Jia Kui",title:"~16 years old",rel:"Junior in headquarters circle",trait:"Pragmatic · bold · clarifies before acting",detail:"b. 179. Close to Diaochan."},
+      {name:"Sima Yi",title:"~9 years old (not yet active)",rel:"Long-term reserve",trait:"Extreme self-control · unfathomably deep",detail:"b. 187. Younger brother of Sima Lang. Handle with great care."},
+    ]},
+  ]
+}
+};
+
+let lang='zh';
+let tip=document.getElementById('tip');
+let tipTO;
+
+function setLang(l){
+  lang=l;
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.textContent.trim()===(l==='zh'?'中文':'English')));
+  const d=L[l];
+  document.getElementById('pn').textContent=d.name;
+  document.getElementById('ps').textContent=d.sub;
+  const ptags=document.querySelectorAll('.ptag');
+  d.tags.forEach((t,i)=>{if(ptags[i])ptags[i].textContent=t});
+  d.legs.forEach((t,i)=>{const el=document.getElementById('leg'+i);if(el)el.textContent=t});
+  render();
+}
+
+function render(){
+  const d=L[lang];
+  const g=document.getElementById('grid');
+  g.innerHTML='';
+  const cols=[[],[]];
+  d.sections.forEach(s=>cols[s.col].push(s));
+  const maxLen=Math.max(cols[0].length,cols[1].length);
+  const col0=document.createElement('div');col0.style.display='flex';col0.style.flexDirection='column';col0.style.gap='10px';
+  const col1=document.createElement('div');col1.style.display='flex';col1.style.flexDirection='column';col1.style.gap='10px';
+  function makeSection(s){
+    const sec=document.createElement('div');
+    sec.className='section';
+    const hdr=document.createElement('div');
+    hdr.className='sec-header';
+    hdr.style.background=s.color;
+    hdr.textContent=s.label;
+    sec.appendChild(hdr);
+    const body=document.createElement('div');
+    body.className='sec-body';
+    s.chars.forEach(c=>{
+      const card=document.createElement('div');
+      card.className='card';
+      if(c.future)card.style.opacity='0.65';
+      const top=document.createElement('div');top.className='card-top';
+      const nm=document.createElement('span');nm.className='card-name';nm.textContent=c.name;
+      const tl=document.createElement('span');tl.className='card-title';tl.textContent=c.title;
+      top.appendChild(nm);top.appendChild(tl);
+      const rel=document.createElement('div');rel.className='card-rel';rel.textContent=(lang==='zh'?'与吕小布：':'Relation: ')+c.rel;
+      const tr=document.createElement('div');tr.className='card-trait';tr.textContent=c.trait;
+      card.appendChild(top);card.appendChild(rel);card.appendChild(tr);
+      card.addEventListener('mouseenter',e=>showTip(e,c,s.color));
+      card.addEventListener('mousemove',e=>moveTip(e));
+      card.addEventListener('mouseleave',hideTip);
+      body.appendChild(card);
+    });
+    sec.appendChild(body);
+    return sec;
+  }
+  cols[0].forEach(s=>col0.appendChild(makeSection(s)));
+  cols[1].forEach(s=>col1.appendChild(makeSection(s)));
+  g.appendChild(col0);g.appendChild(col1);
+}
+
+function showTip(e,c,color){
+  clearTimeout(tipTO);
+  const l=lang;
+  tip.innerHTML=`<div class="tt-name" style="color:${color}">${c.name}</div>`+
+    `<div class="tt-row"><b>${l==='zh'?'职位':'Role'}:</b> ${c.title}</div>`+
+    `<div class="tt-row"><b>${l==='zh'?'关系':'Relation'}:</b> ${c.rel}</div>`+
+    `<div class="tt-row"><b>${l==='zh'?'特征':'Trait'}:</b> ${c.trait}</div>`+
+    (c.future?`<div class="tt-row" style="color:#888;font-style:italic">${l==='zh'?'⚠ 尚未相遇':'⚠ Not yet encountered'}</div>`:'')+
+    `<div class="tt-row" style="margin-top:5px;color:#777">${c.detail}</div>`;
+  tip.style.opacity='1';
+  moveTip(e);
+}
+function moveTip(e){
+  let x=e.clientX+14,y=e.clientY-20;
+  const w=tip.offsetWidth||240,h=tip.offsetHeight||120;
+  if(x+w>window.innerWidth-10)x=e.clientX-w-14;
+  if(y+h>window.innerHeight-10)y=e.clientY-h;
+  tip.style.left=x+'px';tip.style.top=y+'px';
+}
+function hideTip(){tipTO=setTimeout(()=>{tip.style.opacity='0'},80)}
+
+render();
+</script>
